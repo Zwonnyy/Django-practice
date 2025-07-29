@@ -16,9 +16,8 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path, include
-from todo.views import todo_list, todo_info
-
-from users import views as user_views   # 추가
+from todo.views import todo_list, todo_info, todo_create, todo_update, todo_delete
+from users import views as user_views
 
 urlpatterns = [
 		path('admin/', admin.site.urls),
@@ -26,5 +25,6 @@ urlpatterns = [
         path('todo/<int:todo_id>/', todo_info, name='todo_info'),
         path('accounts/', include('django.contrib.auth.urls')),     #추가
         path('accounts/login/', user_views.login, name='login'),    #추가
-        path('accounts/signup/', user_views.sign_up, name='signup') #추가
+        path('accounts/signup/', user_views.sign_up, name='signup'), #추가
+        path('cbv/', include('todo.urls')),
 ]
