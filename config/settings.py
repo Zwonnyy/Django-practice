@@ -11,25 +11,42 @@ https://docs.djangoproject.com/en/5.0/ref/settings/
 """
 
 from pathlib import Path
+import json
+import os
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
+# secret.json 파일 경로
+secret_file = os.path.join(BASE_DIR, '.secret_config', 'secret.json')
 
+AUTH_USER_MODEL = 'users.User'
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/5.0/howto/deployment/checklist/
 
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-5hv+=xf1sva=(04xtv6&y0s1()gp=%l75com*w6ax+f=#iy_y&'
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
 ALLOWED_HOSTS = []
 
+# 파일 열기 및 로드
+with open(secret_file) as f:
+    secrets = json.load(f)
 
+# 키 가져오는 함수
+def get_secret(setting, secrets=secrets):
+    try:
+        return secrets[setting]
+    except KeyError:
+        raise Exception(f"Set the {setting} setting in secret.json")
+
+# settings.py에서 사용
+SECRET_KEY = get_secret("DJANGO_SECRET_KEY")
+EMAIL_HOST_USER = get_secret("EMAIL")["USER"]
+EMAIL_HOST_PASSWORD = get_secret("EMAIL")["PASSWORD"]
 # Application definition
-
+EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
 DJANGO_APPS = [
     'django.contrib.admin',
     'django.contrib.auth',
